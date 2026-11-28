@@ -1,3 +1,5 @@
+#import "config.typ": *
+
 #let logo-light-image = state("logo-light-image", none)
 
 #let section-page = state("section-page", false)
@@ -35,6 +37,46 @@
   )
 }
 
+#let (slide,) = {
+  let page-number(additional: false) = {
+    let (c, prefix) = if additional {
+      (
+        counter("additional-pages"),
+        CONFIG_ADDITIONAL_SLIDE_COUNTER_PREFIX
+      )
+    } else {
+      (
+        counter("regular-pages"),
+        ""
+      )
+    }
+
+    c.step()
+
+    place(
+      bottom + right,
+      dx: 0.7cm,
+      dy: 0.2cm,
+    )[
+      #context {
+        let current = c.get().at(0)
+        let total = c.final().at(0)
+
+        set align(right)
+        text(size: CONFIG_CAPTION_SIZE)[
+          #prefix#current / #total
+        ]
+      }
+    ]
+  }
+
+  let slide(title, additional: false, heading-level: CONFIG_DEFAULT_HEADING_LEVEL) = {
+    heading(level: heading-level)[#title]
+    page-number(additional: additional)
+  }
+
+  (slide,)
+}
 
 #let project(
   title: [Title],
@@ -55,7 +97,7 @@
   text-size: 20pt,
   heading-1-size: 2.9em,
   heading-2-size: 1.9em,
-  caption-size: 0.75em,
+  caption-size: CONFIG_CAPTION_SIZE,
   cover-title-size: 3.1em,
   cover-subtitle-size: 1.5em,
   top-margin: 4cm,
@@ -92,18 +134,6 @@
     set align(right)
     text(size: caption-size)[
       #counter(page).display("1 / 1", both: true)
-    ]
-  }
-
-  let page-number() = {
-     place(bottom + right)[
-      #pad(bottom: 0.5cm, right: 0.5cm)[
-        #let lastpage-number = context{counter(page).final(here()).at(0)}
-        #set align(right)
-        #text(size: caption-size)[
-          #counter(page).display("1 / 1", both: true)
-        ]
-      ]
     ]
   }
 
@@ -232,7 +262,6 @@
         [
           #slide-logo(logo)
           #slide-polygon()
-          #page-number()
         ]
     }
       },
